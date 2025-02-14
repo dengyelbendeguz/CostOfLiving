@@ -30,6 +30,7 @@ class ListActivity: AppCompatActivity() {
         //DAILY BACKUP
         fileHandler.prepareIO("BACKUP", "EXPENSES", user)
         fileHandler.prepareIO("BACKUP", "LOANS", user)
+        fileHandler.prepareIO("BACKUP", "CATEGORIES", user)
 
         binding.btnExpense.setOnClickListener {
             val profileIntent = Intent(this, ExpenseActivity::class.java)
@@ -51,6 +52,13 @@ class ListActivity: AppCompatActivity() {
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         return when (item.itemId) {
+            R.id.craete_financial_report -> {
+                fileHandler.prepareIO("EXPORT", "REPORT", user)
+                runOnUiThread {
+                    Toast.makeText(this, R.string.financial_report_created, Toast.LENGTH_LONG).show()
+                }
+                true
+            }
             R.id.export_expenses -> {
                 fileHandler.prepareIO("EXPORT", "EXPENSES", user)
                 runOnUiThread {
@@ -65,6 +73,13 @@ class ListActivity: AppCompatActivity() {
                 }
                 true
             }
+            R.id.export_categories -> {
+                fileHandler.prepareIO("EXPORT", "CATEGORIES", user)
+                runOnUiThread {
+                    Toast.makeText(this, R.string.categories_exported, Toast.LENGTH_LONG).show()
+                }
+                true
+            }
             R.id.import_expenses -> {
                 fileHandler.prepareIO("IMPORT", "EXPENSES", user)
                 runOnUiThread {
@@ -76,6 +91,13 @@ class ListActivity: AppCompatActivity() {
                 fileHandler.prepareIO("IMPORT", "LOANS", user)
                 runOnUiThread {
                     Toast.makeText(this, R.string.loans_imported, Toast.LENGTH_LONG).show()
+                }
+                true
+            }
+            R.id.import_categories -> {
+                fileHandler.prepareIO("IMPORT", "CATEGORIES", user)
+                runOnUiThread {
+                    Toast.makeText(this, R.string.categories_imported, Toast.LENGTH_LONG).show()
                 }
                 true
             }

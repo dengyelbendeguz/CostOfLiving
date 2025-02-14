@@ -9,8 +9,8 @@ import android.view.MenuItem
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import hu.bme.aut.android.costofliving.adapter.LoanAdapter
+import hu.bme.aut.android.costofliving.data.CoLDatabase
 import hu.bme.aut.android.costofliving.data.LoanItem
-import hu.bme.aut.android.costofliving.data.LoanListDatabase
 import hu.bme.aut.android.costofliving.fragments.NewLoanItemDialogFragment
 import hu.bme.aut.android.expenselist.R
 import hu.bme.aut.android.expenselist.databinding.ActivityLoanBinding
@@ -20,7 +20,7 @@ class LoanActivity : AppCompatActivity(), LoanAdapter.LoanItemClickListener,
     NewLoanItemDialogFragment.NewLoanItemDialogListener {
 
     private lateinit var binding: ActivityLoanBinding
-    private lateinit var database: LoanListDatabase
+    private lateinit var database: CoLDatabase
     private lateinit var adapter: LoanAdapter
     private lateinit var user: String
 
@@ -30,7 +30,7 @@ class LoanActivity : AppCompatActivity(), LoanAdapter.LoanItemClickListener,
         setContentView(binding.root)
         setSupportActionBar(binding.toolbar)
         user = intent.getStringExtra("username") ?: ""
-        database = LoanListDatabase.getDatabase(applicationContext)
+        database = CoLDatabase.getDatabase(applicationContext)
         binding.fabLoan.setOnClickListener {
             NewLoanItemDialogFragment(user).show(
                 supportFragmentManager,

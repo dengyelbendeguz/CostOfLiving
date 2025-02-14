@@ -12,12 +12,24 @@
         android:title="@string/export_loans"
         app:showAsAction="never" />
     <item
+        android:id="@+id/export_categories"
+        android:title="@string/export_categories"
+        app:showAsAction="never" />
+    <item
         android:id="@+id/import_expenses"
         android:title="@string/import_expenses"
         app:showAsAction="never" />
     <item
         android:id="@+id/import_loans"
         android:title="@string/import_loans"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/import_categories"
+        android:title="@string/import_categories"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/craete_financial_report"
+        android:title="@string/create_financial_report"
         app:showAsAction="never" />
     <!--    <item-->
     <!--        android:id="@+id/add_test_item_to_db"-->

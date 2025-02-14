@@ -44,14 +44,19 @@
     <string name="import_expenses">Import expenses database</string>
     <string name="export_loans">Export loans database</string>
     <string name="import_loans">Import loans database</string>
-    <string name="expenses_exported">Expenses exported successfully to \"Internal storage/Android/data/hu.bme.aut.../files/exported_databases\"</string>
-    <string name="loans_exported">Loans exported successfully to \"Internal storage/Android/data/hu.bme.aut.../files/exported_databases\"</string>
+    <string name="export_categories">Export categories database</string>
+    <string name="import_categories">Import categories database</string>
+    <string name="expenses_exported">File location: Documents/exported_databases</string>
+    <string name="loans_exported">File location: Documents/exported_databases</string>
+    <string name="categories_exported">File location: Documents/exported_databases"</string>
     <string name="expenses_imported">Expenses imported successfully</string>
     <string name="loans_imported">Loans imported successfully</string>
-
-    <string-array name="category_items">
-        <item>Food</item>
-        <item>Electronic</item>
-        <item>Book</item>
-    </string-array>
+    <string name="categories_imported">Categories imported successfully</string>
+    <string name="create_financial_report">Create financial report</string>
+    <string name="financial_report_created">File location: Documents/financial_report</string>
+<!--    <string-array name="category_items">-->
+<!--        <item>Food</item>-->
+<!--        <item>Electronic</item>-->
+<!--        <item>Book</item>-->
+<!--    </string-array>-->
 </resources>

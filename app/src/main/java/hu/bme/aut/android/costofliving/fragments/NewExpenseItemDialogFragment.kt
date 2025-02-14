@@ -13,13 +13,15 @@ import hu.bme.aut.android.costofliving.ExpenseActivity
 import hu.bme.aut.android.costofliving.data.ExpenseItem
 import hu.bme.aut.android.expenselist.databinding.DialogNewExpenseItemBinding
 import java.util.*
+import kotlin.collections.ArrayList
+import kotlin.concurrent.thread
 
 class NewExpenseItemDialogFragment(private val user: String) : DialogFragment() {
     interface NewExpenseItemDialogListener {
         fun onExpenseItemCreated(newItem: ExpenseItem)
     }
 
-    private var categorySet: MutableSet<String> = mutableSetOf()
+    private lateinit var categorySet: ArrayList<String>
     private lateinit var listener: NewExpenseItemDialogListener
     private lateinit var binding: DialogNewExpenseItemBinding
     private var cost = 0
@@ -32,12 +34,7 @@ class NewExpenseItemDialogFragment(private val user: String) : DialogFragment() 
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         binding = DialogNewExpenseItemBinding.inflate(LayoutInflater.from(context))
-        categorySet = (activity as ExpenseActivity?)?.getCategories(user)!!
-        binding.spCategory.adapter = ArrayAdapter(
-            requireContext(),
-            R.layout.simple_spinner_dropdown_item,
-            categorySet.toTypedArray()
-        )
+        refreshCategories()
 
         binding.btAddCategory.setOnClickListener {
             if (binding.etNewCategory.text.isEmpty()){
@@ -45,30 +42,15 @@ class NewExpenseItemDialogFragment(private val user: String) : DialogFragment() 
                 return@setOnClickListener
             }
             else{
-                // save and set categorySet (shared preferences)
-                categorySet.add(binding.etNewCategory.text.toString())
-                (activity as ExpenseActivity?)?.addNewCategory(user, categorySet)
-                categorySet = (activity as ExpenseActivity?)?.getCategories(user)!!
-
-                binding.spCategory.adapter = ArrayAdapter(
-                    requireContext(),
-                    R.layout.simple_spinner_dropdown_item,
-                    categorySet.toTypedArray()
-                )
+                (activity as ExpenseActivity?)?.addNewCategory(user, binding.etNewCategory.text.toString())
+                refreshCategories()
                 return@setOnClickListener
             }
         }
 
         binding.btRemoveCategory.setOnClickListener {
-            val categoryToBeDeleted = binding.spCategory.selectedItem.toString()
-            categorySet.remove(categoryToBeDeleted)
-            (activity as ExpenseActivity?)?.addNewCategory(user, categorySet)
-            categorySet = (activity as ExpenseActivity?)?.getCategories(user)!!
-            binding.spCategory.adapter = ArrayAdapter(
-                requireContext(),
-                R.layout.simple_spinner_dropdown_item,
-                categorySet.toTypedArray()
-            )
+            (activity as ExpenseActivity?)?.delCategory(user, binding.spCategory.selectedItem.toString())
+            refreshCategories()
             return@setOnClickListener
         }
 
@@ -82,6 +64,15 @@ class NewExpenseItemDialogFragment(private val user: String) : DialogFragment() 
             }
             .setNegativeButton(hu.bme.aut.android.expenselist.R.string.button_cancel, null)
             .create()
+    }
+
+    private fun refreshCategories(){
+        categorySet = (activity as ExpenseActivity?)?.getCategories(user)!!
+        binding.spCategory.adapter = ArrayAdapter(
+            requireContext(),
+            R.layout.simple_spinner_dropdown_item,
+            categorySet
+        )
     }
 
     private fun isValid(): Boolean{

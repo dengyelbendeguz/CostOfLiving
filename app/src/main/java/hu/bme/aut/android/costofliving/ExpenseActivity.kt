@@ -11,8 +11,9 @@ import android.view.MenuItem
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import hu.bme.aut.android.costofliving.adapter.ExpenseAdapter
+import hu.bme.aut.android.costofliving.data.CategoryItem
+import hu.bme.aut.android.costofliving.data.CoLDatabase
 import hu.bme.aut.android.costofliving.data.ExpenseItem
-import hu.bme.aut.android.costofliving.data.ExpenseListDatabase
 import hu.bme.aut.android.costofliving.fragments.DatePickerDialogFragment
 import hu.bme.aut.android.costofliving.fragments.NewExpenseItemDialogFragment
 import hu.bme.aut.android.expenselist.databinding.ActivityExpenseBinding
@@ -24,9 +25,10 @@ class ExpenseActivity : AppCompatActivity(), ExpenseAdapter.ExpenseItemClickList
     DatePickerDialogFragment.DatePickerDialogListener {
 
     private lateinit var binding: ActivityExpenseBinding
-    private lateinit var database: ExpenseListDatabase
+    private lateinit var database: CoLDatabase
     private lateinit var adapter: ExpenseAdapter
     private lateinit var expenseItems: List<ExpenseItem>
+    private lateinit var categoryItems: List<CategoryItem>
     private lateinit var user: String
     private var totalCost: Float = 0.0f
     private var totalExpenses: Float = 0.0f
@@ -39,7 +41,7 @@ class ExpenseActivity : AppCompatActivity(), ExpenseAdapter.ExpenseItemClickList
         setContentView(binding.root)
         setSupportActionBar(binding.toolbar)
         user = intent.getStringExtra("username") ?: ""
-        database = ExpenseListDatabase.getDatabase(applicationContext)
+        database = CoLDatabase.getDatabase(applicationContext)
         binding.fab.setOnClickListener {
             NewExpenseItemDialogFragment(user).show(
                 supportFragmentManager,
@@ -59,6 +61,8 @@ class ExpenseActivity : AppCompatActivity(), ExpenseAdapter.ExpenseItemClickList
     private fun loadItemsInBackground() {
         thread {
             expenseItems = database.expenseItemDao().getAll(user)
+            //database.categoryItemDao().clearTable(user)
+            categoryItems = database.categoryItemDao().getAll(user)
             runOnUiThread {
                 adapter.update(expenseItems)
             }
@@ -84,7 +88,6 @@ class ExpenseActivity : AppCompatActivity(), ExpenseAdapter.ExpenseItemClickList
     }
 
     override fun onItemDeleted(item: ExpenseItem) {
-        //runOnUiThread {
         AlertDialog.Builder(this@ExpenseActivity)
             .setTitle("Confirm!")
             .setMessage("Do you really want to delete this item?")
@@ -98,21 +101,12 @@ class ExpenseActivity : AppCompatActivity(), ExpenseAdapter.ExpenseItemClickList
                 }
             }
             .setNegativeButton("No", null).show()
-        //}
-        /*thread {
-            database.expenseItemDao().deleteItem(item)
-            Log.d("ExpenseActivity", "ExpenseItem delete was successful")
-            loadItemsInBackground()
-        }*/
     }
 
     override fun onExpenseItemCreated(newItem: ExpenseItem) {
         thread {
             database.expenseItemDao().insert(newItem)
             loadItemsInBackground()
-            /*runOnUiThread {
-                adapter.addItem(newItem)
-            }*/
         }
     }
 
@@ -203,9 +197,6 @@ class ExpenseActivity : AppCompatActivity(), ExpenseAdapter.ExpenseItemClickList
                 user,
                 year
             )
-            /*runOnUiThread {
-                adapter.update(expenseItems)
-            }*/
             initializeGraph("Yearly expenses")
         }
     }
@@ -217,9 +208,6 @@ class ExpenseActivity : AppCompatActivity(), ExpenseAdapter.ExpenseItemClickList
                 year,
                 month
             )
-            /*runOnUiThread {
-                adapter.update(expenseItems)
-            }*/
             initializeGraph("Monthly expenses")
         }
     }
@@ -251,21 +239,34 @@ class ExpenseActivity : AppCompatActivity(), ExpenseAdapter.ExpenseItemClickList
         editor.apply()
     }
 
-    fun addNewCategory(user: String, categorySet: MutableSet<String>) {
-        val categoriesSP = this.getSharedPreferences("CATEGORIES", Context.MODE_PRIVATE)
-        val editor: SharedPreferences.Editor = categoriesSP.edit()
-        editor.putStringSet(user, categorySet)
-        editor.apply()
+    fun addNewCategory(user: String, category: String) {
+        thread {
+            database.categoryItemDao().insert(CategoryItem(name = category, username = user))
+        }
     }
 
-    fun getCategories(user: String): MutableSet<String>? {
-        val categoriesSP = this.getSharedPreferences("CATEGORIES", Context.MODE_PRIVATE)
-        val defaultSet: MutableSet<String> =
-            resources.getStringArray(hu.bme.aut.android.expenselist.R.array.category_items)
-                .toMutableSet()
-        if (categoriesSP.getStringSet(user, setOf())?.size == 0)
-            return defaultSet
-        else
-            return categoriesSP.getStringSet(user, setOf())?.toMutableSet()
+    fun delCategory(user: String, category: String) {
+        thread {
+            for (catItem in categoryItems)
+                if (category.equals(catItem.name))
+                    database.categoryItemDao().deleteItem(catItem)
+        }
+    }
+
+    fun getCategories(user: String): ArrayList<String>? {
+        thread {
+            categoryItems = database.categoryItemDao().getAll(user)
+        }
+        if (categoryItems.isEmpty())
+            thread {
+                database.categoryItemDao().insert(CategoryItem(username = user, name = "Food"))
+                database.categoryItemDao().insert(CategoryItem(username = user, name = "Book"))
+                database.categoryItemDao().insert(CategoryItem(username = user, name = "Electronic"))
+                categoryItems = database.categoryItemDao().getAll(user)
+            }
+        val categories = ArrayList<String>()
+        for (category in categoryItems)
+                categories.add(category.name)
+        return categories
     }
 }

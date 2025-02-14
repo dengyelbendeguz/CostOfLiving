@@ -7,7 +7,7 @@ apply plugin: 'kotlin-android'
 
 android {
     //compileSdk 31
-    compileSdk 33
+    compileSdk 34
 
     defaultConfig {
         applicationId "hu.bme.aut.android.expenselist"
@@ -35,6 +35,7 @@ android {
     buildFeatures {
         viewBinding true
     }
+    namespace 'hu.bme.aut.android.expenselist'
 }
 
 dependencies {
